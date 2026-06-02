@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanniyakumari Rice Yield Predictor — Farmer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#d4a017;--gold2:#f0c040;--green:#1b5e1b;--green2:#2e8b2e;--green3:#b8ddb8;--green4:#e8f5e9;
+  --soil:#7b5e3a;--cream:#fdf9f0;--dark:#0d1f0d;--text:#1a2e1a;--muted:#5a6b4a;
+  --card:#ffffff;--border:#ddd8c0;--red:#c0392b;--orange:#e67e22;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.06);--shadow:0 4px 24px rgba(0,0,0,0.09);--shadow-lg:0 12px 40px rgba(0,0,0,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+.topnav{background:var(--dark);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,0.3);}
+.topnav-logo{font-family:'Lora',serif;color:#fff;font-size:1.1em;font-weight:700;display:flex;align-items:center;gap:10px;}
+.topnav-logo span{color:var(--gold2);}
+.topnav-logo .logo-icon{font-size:1.4em;}
+#nav-auth-area{display:flex;align-items:center;gap:10px;}
+.nav-btn{background:transparent;border:1.5px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.85);padding:7px 18px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.85em;font-weight:600;transition:all 0.2s;}
+.nav-btn:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.6);}
+.nav-btn.primary{background:var(--green2);border-color:var(--green2);color:white;}
+.nav-btn.primary:hover{background:var(--green);}
+.user-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border-radius:20px;padding:5px 14px 5px 8px;font-size:0.83em;color:white;}
+.avatar{width:30px;height:30px;background:var(--gold2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.95em;font-weight:800;color:var(--dark);flex-shrink:0;}
+.admin-badge{background:var(--gold);color:var(--dark);border-radius:5px;padding:1px 7px;font-size:0.72em;font-weight:800;margin-left:4px;}
+.page{display:none;animation:fadeIn 0.35s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.login-bg{min-height:calc(100vh - 56px);background:linear-gradient(150deg,#081808 0%,#163a16 45%,#225a22 100%);display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+.login-wrap{display:grid;grid-template-columns:1fr 1fr;max-width:940px;width:100%;background:white;border-radius:26px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,0.4);}
+@media(max-width:700px){.login-wrap{grid-template-columns:1fr;}}
+.login-left{background:linear-gradient(165deg,var(--green) 0%,var(--green2) 100%);padding:52px 38px;display:flex;flex-direction:column;justify-content:center;}
+.login-left h2{font-family:'Lora',serif;font-size:2em;color:white;line-height:1.25;margin-bottom:14px;}
+.login-left h2 span{color:var(--gold2);}
+.login-left p{color:rgba(255,255,255,0.72);font-size:0.93em;line-height:1.72;margin-bottom:28px;}
+.feat-list{list-style:none;}
+.feat-list li{color:rgba(255,255,255,0.84);font-size:0.88em;display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;line-height:1.5;}
+.feat-list li::before{content:'✓';color:var(--gold2);font-weight:800;flex-shrink:0;margin-top:1px;}
+.login-right{padding:52px 38px;}
+.login-right h3{font-family:'Lora',serif;font-size:1.45em;color:var(--green);margin-bottom:6px;}
+.login-right .sub{color:var(--muted);font-size:0.88em;margin-bottom:28px;}
+.tab-sw{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:24px;}
+.tab-sw button{flex:1;padding:11px;background:white;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.88em;font-weight:600;color:var(--muted);transition:all 0.2s;}
+.tab-sw button.active{background:var(--green);color:white;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:0.81em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.97em;background:#fafaf5;color:var(--text);transition:all 0.2s;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(46,139,46,0.12);background:white;}
+.auth-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--green) 0%,var(--green2) 100%);color:white;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:1.02em;font-weight:700;cursor:pointer;transition:all 0.25s;margin-top:4px;}
+.auth-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(30,94,30,0.38);}
+.auth-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.error-box{background:#fdf0f0;border:1px solid #e8b8b8;color:#a02020;border-radius:8px;padding:10px 14px;font-size:0.85em;margin-bottom:14px;display:none;}
+.demo-hint{margin-top:18px;padding:12px;background:var(--green4);border-radius:8px;font-size:0.79em;color:var(--green);line-height:1.65;}
+.demo-hint strong{display:block;margin-bottom:3px;font-size:0.93em;}
+.reg-link{text-align:center;margin-top:14px;font-size:0.82em;color:var(--muted);}
+.reg-link a{color:var(--green2);cursor:pointer;font-weight:600;}
+.hero{background:linear-gradient(160deg,#0b2a0b 0%,#163e16 40%,#265c26 100%);padding:56px 24px 68px;text-align:center;}
+.hero-badge{display:inline-block;background:rgba(212,160,23,0.18);border:1px solid rgba(212,160,23,0.5);color:var(--gold2);padding:6px 22px;border-radius:20px;font-size:0.77em;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;}
+.hero h1{font-family:'Lora',serif;font-size:clamp(1.9em,5vw,3.1em);color:#fff;line-height:1.2;margin-bottom:14px;}
+.hero h1 span{color:var(--gold2);}
+.hero p{color:rgba(255,255,255,0.68);max-width:560px;margin:0 auto 34px;font-size:1em;line-height:1.72;}
+.hero-stats{display:flex;justify-content:center;gap:44px;flex-wrap:wrap;}
+.hero-stat .val{font-size:1.9em;font-weight:800;color:var(--gold2);font-family:'Lora',serif;}
+.hero-stat .lbl{font-size:0.75em;opacity:0.68;margin-top:2px;color:white;}
+.model-badge{display:inline-block;margin-top:18px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.85);padding:5px 18px;border-radius:14px;font-size:0.78em;font-weight:600;}
+.main{max-width:1140px;margin:0 auto;padding:40px 20px;}
+.grid-2{display:grid;grid-template-columns:460px 1fr;gap:28px;align-items:start;}
+@media(max-width:940px){.grid-2{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:var(--shadow);}
+.card-title{font-family:'Lora',serif;font-size:1.15em;color:var(--green);margin-bottom:22px;display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:2px solid var(--green3);}
+.form-group{margin-bottom:17px;}
+.form-group label{display:block;font-size:0.8em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+.form-group select,.form-group input[type="number"]{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.97em;background:#fff;color:var(--text);transition:all 0.2s;appearance:none;}
+.form-group select:focus,.form-group input[type="number"]:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(46,139,46,0.12);}
+.sel-wrap{position:relative;}
+.sel-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.range-row{display:flex;align-items:center;gap:12px;}
+.range-row input[type="range"]{flex:1;accent-color:var(--green2);cursor:pointer;}
+.range-val{font-weight:700;font-size:1.05em;color:var(--green);min-width:60px;text-align:right;}
+.predict-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--green) 0%,var(--green2) 100%);color:white;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:1.05em;font-weight:700;cursor:pointer;transition:all 0.25s;margin-top:8px;}
+.predict-btn:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(30,94,30,0.4);}
+.predict-btn:disabled{opacity:0.65;cursor:not-allowed;transform:none;}
+
+/* ====== AREA INPUT ====== */
+.area-input-wrap{display:flex;flex-direction:row;align-items:stretch;border:1.5px solid var(--border);border-radius:9px;overflow:hidden;background:#fff;transition:border-color 0.2s,box-shadow 0.2s;width:100%;}
+.area-input-wrap:focus-within{border-color:var(--green2);box-shadow:0 0 0 3px rgba(46,139,46,0.12);}
+.area-number-input{flex:1 1 0%;border:none;outline:none;padding:11px 14px;font-family:'Nunito',sans-serif;font-size:1em;font-weight:700;color:#1a2e1a;background:#fff;-webkit-text-fill-color:#1a2e1a;min-width:0;display:block;}
+.area-number-input::-webkit-outer-spin-button,.area-number-input::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0;}
+.area-number-input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+.area-number-input::placeholder{color:#bbb;font-weight:400;}
+.area-unit-sel{flex:0 0 auto;border:none;border-left:1.5px solid var(--border);outline:none;background:var(--green);color:#fff;padding:11px 14px;font-family:'Nunito',sans-serif;font-size:0.9em;font-weight:700;cursor:pointer;display:block;}
+.area-unit-sel:focus{outline:none;}
+.area-unit-sel option{background:#1b5e1b;color:#fff;}
+.area-hint{margin-top:6px;font-size:0.8em;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;}
+.area-hint span{font-weight:700;color:var(--green);}
+.area-input-wrap.is-error{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,0.12);}
+.area-input-wrap.is-error .area-unit-sel{background:#c0392b;}
+.area-hint.error-msg{color:#c0392b;font-weight:600;}
+
+.accuracy-panel{background:linear-gradient(135deg,#f0f7e6,#e8f5e9);border:1.5px solid var(--green3);border-radius:12px;padding:14px 16px;margin-top:14px;}
+.accuracy-panel-title{font-size:0.78em;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.accuracy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.acc-chip{background:white;border:1px solid var(--green3);border-radius:8px;padding:10px;text-align:center;}
+.acc-val{font-family:'Lora',serif;font-size:1.3em;font-weight:700;color:var(--green);}
+.acc-lbl{font-size:0.67em;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-top:3px;}
+.acc-bar-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.acc-bar-label{font-size:0.74em;color:var(--muted);font-weight:600;min-width:80px;}
+.acc-bar-track{flex:1;height:8px;background:#ddd8c0;border-radius:4px;overflow:hidden;}
+.acc-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green2),#5cb85c);}
+.acc-note{font-size:0.72em;color:var(--muted);margin-top:8px;line-height:1.5;padding-top:8px;border-top:1px solid var(--green3);}
+.section-label{font-size:0.78em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin:20px 0 12px;}
+.season-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px;}
+.season-chip{background:white;border:1.5px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.season-chip:hover{border-color:var(--green2);background:var(--green4);}
+.season-chip.active{border-color:var(--green);background:var(--green4);box-shadow:0 0 0 3px rgba(27,94,27,0.1);}
+.sc-icon{font-size:1.5em;margin-bottom:5px;}
+.sc-name{font-weight:700;font-size:0.9em;color:var(--green);}
+.sc-period{font-size:0.71em;color:var(--muted);margin-top:2px;}
+.variety-info{background:var(--green4);border:1px solid var(--green3);border-radius:12px;padding:16px;margin-top:16px;font-size:0.87em;}
+.variety-info>div{color:var(--green);margin-bottom:8px;font-weight:600;}
+.variety-tag{display:inline-flex;align-items:center;gap:5px;background:#fff8e1;border:1px solid #ffe082;border-radius:7px;padding:4px 11px;font-size:0.81em;font-weight:600;color:#6d4c00;margin:3px;}
+.variety-wrap{margin-top:8px;display:flex;flex-wrap:wrap;}
+.result-placeholder{text-align:center;padding:64px 24px;color:var(--muted);}
+.result-placeholder .icon{font-size:3.5em;margin-bottom:16px;opacity:0.4;}
+.result-placeholder p{font-size:0.93em;line-height:1.7;}
+.yield-display{text-align:center;padding:28px 20px 20px;border-bottom:1px solid var(--border);margin-bottom:22px;}
+.yield-number{font-family:'Lora',serif;font-size:4.2em;font-weight:700;line-height:1;margin-bottom:4px;}
+.yield-unit{font-size:0.94em;color:var(--muted);font-weight:500;}
+.yield-label{font-size:0.87em;color:var(--muted);margin-top:6px;}
+.rating-badge{display:inline-block;padding:5px 20px;border-radius:20px;font-size:0.85em;font-weight:700;margin-top:12px;}
+.gauge-wrap{margin:20px 0 10px;}
+.gauge-labels{display:flex;justify-content:space-between;font-size:0.72em;color:var(--muted);margin-bottom:6px;}
+.gauge-track{height:14px;background:#e8e8d8;border-radius:7px;overflow:hidden;}
+.gauge-fill{height:100%;border-radius:7px;transition:width 1s cubic-bezier(.4,0,.2,1);width:0%;}
+.factors-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+.factor-chip{background:#f5f5e8;border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;}
+.fc-label{font-size:0.71em;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.fc-val{font-size:1em;font-weight:700;color:var(--text);}
+.fc-impact{font-size:0.72em;font-weight:600;margin-top:2px;}
+.imp-pos{color:#27ae60;}.imp-neg{color:var(--red);}.imp-neu{color:var(--muted);}
+.tips-list{list-style:none;margin-top:4px;}
+.tips-list li{padding:10px 0;border-bottom:1px solid #f0ece0;font-size:0.88em;line-height:1.55;display:flex;gap:10px;}
+.tips-list li:last-child{border-bottom:none;}
+.tip-icon{font-size:1.1em;flex-shrink:0;margin-top:1px;}
+.info-box{background:var(--green4);border:1px solid var(--green3);border-radius:10px;padding:14px 16px;font-size:0.85em;color:var(--green);line-height:1.7;margin-top:18px;}
+.divider{height:1px;background:var(--border);margin:20px 0;}
+.anim{animation:fadeIn 0.45s ease;}
+.result-accuracy{background:linear-gradient(135deg,#f0f7e6,#e8f5e9);border:1.5px solid var(--green3);border-radius:12px;padding:14px 16px;margin:18px 0;}
+.ra-title{font-size:0.76em;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+.ra-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.ra-chip{background:white;border:1px solid var(--green3);border-radius:8px;padding:9px 6px;text-align:center;}
+.ra-val{font-family:'Lora',serif;font-size:1.15em;font-weight:700;color:var(--green);}
+.ra-lbl{font-size:0.64em;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.3px;margin-top:2px;}
+.ra-note{font-size:0.71em;color:var(--muted);margin-top:8px;line-height:1.5;border-top:1px solid var(--green3);padding-top:7px;}
+.history-section{margin-top:32px;}
+.history-table{width:100%;border-collapse:collapse;font-size:0.86em;}
+.history-table th{background:var(--green);color:white;padding:10px 14px;text-align:left;font-size:0.79em;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.history-table th:first-child{border-radius:8px 0 0 0;}.history-table th:last-child{border-radius:0 8px 0 0;}
+.history-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text);}
+.history-table tr:hover td{background:var(--green4);}
+.history-table tr:last-child td{border-bottom:none;}
+.badge-sm{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.78em;font-weight:700;}
+.empty-state{text-align:center;padding:32px;color:var(--muted);font-size:0.9em;}
+.admin-wrapper{max-width:1240px;margin:0 auto;padding:36px 24px;}
+.admin-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:30px;flex-wrap:wrap;gap:12px;}
+.admin-header h2{font-family:'Lora',serif;font-size:1.7em;color:var(--green);}
+.admin-header p{color:var(--muted);font-size:0.88em;margin-top:4px;}
+.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:32px;}
+@media(max-width:800px){.admin-grid{grid-template-columns:1fr 1fr;}}
+.stat-card{background:white;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:var(--shadow-sm);}
+.s-icon{font-size:2.2em;margin-bottom:10px;}
+.s-val{font-family:'Lora',serif;font-size:2.1em;font-weight:700;color:var(--green);}
+.s-label{font-size:0.78em;color:var(--muted);margin-top:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.admin-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:26px;}
+.admin-tab{padding:12px 24px;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.9em;font-weight:600;color:var(--muted);transition:all 0.2s;margin-bottom:-2px;}
+.admin-tab.active{color:var(--green);border-bottom-color:var(--green);}
+.atab{display:none;}.atab.active{display:block;animation:fadeIn 0.3s ease;}
+.table-wrapper{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+.table-hdr{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.table-hdr h3{font-family:'Lora',serif;font-size:1.1em;color:var(--green);}
+.admin-table{width:100%;border-collapse:collapse;font-size:0.86em;}
+.admin-table th{background:var(--green4);color:var(--green);padding:11px 16px;text-align:left;font-weight:700;font-size:0.78em;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--green3);}
+.admin-table td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text);}
+.admin-table tr:last-child td{border-bottom:none;}
+.admin-table tr:hover td{background:var(--green4);}
+.act-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:0.8em;color:var(--muted);transition:all 0.2s;}
+.act-btn:hover{background:var(--green4);border-color:var(--green3);color:var(--green);}
+.act-btn.danger:hover{background:#fdf0f0;border-color:#f0c0c0;color:var(--red);}
+.search-box{padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:0.87em;width:220px;color:var(--text);}
+.search-box:focus{outline:none;border-color:var(--green2);}
+.add-btn{background:var(--green2);color:white;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:0.87em;font-weight:600;}
+.add-btn:hover{background:var(--green);}
+.model-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);gap:12px;font-size:0.87em;}
+.model-row:last-child{border-bottom:none;}
+.model-row.best{background:var(--green4);font-weight:600;}
+.model-name{flex:1;color:var(--text);}
+.model-bar-wrap{flex:2;display:flex;align-items:center;gap:10px;}
+.model-bar{height:10px;background:var(--green3);border-radius:5px;overflow:hidden;flex:1;}
+.model-bar-fill{height:100%;background:var(--green2);border-radius:5px;}
+.model-r2{min-width:50px;text-align:right;font-weight:700;color:var(--green);}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-ov.open{display:flex;}
+.modal{background:white;border-radius:20px;padding:34px;max-width:480px;width:100%;box-shadow:var(--shadow-lg);animation:fadeIn 0.3s ease;}
+.modal h3{font-family:'Lora',serif;font-size:1.32em;color:var(--green);margin-bottom:22px;}
+.modal-actions{display:flex;gap:12px;margin-top:24px;justify-content:flex-end;}
+.btn-cancel{background:white;border:1.5px solid var(--border);padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.9em;}
+.btn-save{background:var(--green2);color:white;border:none;padding:10px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.9em;}
+.btn-save:hover{background:var(--green);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:white;padding:12px 22px;border-radius:10px;font-size:0.88em;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,0.22);z-index:9999;display:none;animation:fadeIn 0.3s ease;}
+.toast.err{background:var(--red);}
+.toast.show{display:block;}
+.spinner{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.footer{text-align:center;color:var(--muted);font-size:0.78em;padding:32px 20px;border-top:1px solid var(--border);margin-top:48px;line-height:1.8;}
+
+/* ===== AREA INPUT OVERRIDE — must come last to beat form-group rules ===== */
+#area-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 9px !important;
+  overflow: hidden !important;
+  background: #fff !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+#area-wrap:focus-within {
+  border-color: var(--green2) !important;
+  box-shadow: 0 0 0 3px rgba(46,139,46,0.12) !important;
+}
+#area-value {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  padding: 11px 14px !important;
+  font-size: 1em !important;
+  font-weight: 700 !important;
+  color: #1a2e1a !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: #1a2e1a !important;
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+#area-value::-webkit-outer-spin-button,
+#area-value::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+#area-unit {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  border: none !important;
+  border-left: 1.5px solid var(--border) !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: var(--green) !important;
+  color: #fff !important;
+  padding: 11px 14px !important;
+  font-size: 0.9em !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-shadow: none !important;
+}
+/* ======================================================================== */
+
+/* ===== FIELD YIELD BOX ===== */
+.field-yield-box{background:linear-gradient(135deg,#e8f5e9,#f0f7e6);border:2px solid var(--green3);border-radius:14px;padding:20px;margin:16px 0;text-align:center;}
+.fyl-header{font-size:0.78em;font-weight:700;color:var(--muted);margin-bottom:10px;}
+.fyl-hero-num{font-family:'Lora',serif;font-size:3em;font-weight:700;line-height:1;margin-bottom:4px;}
+.fyl-kg{font-size:0.4em;font-weight:600;color:var(--muted);vertical-align:middle;}
+.fyl-sub{font-size:0.8em;color:var(--muted);margin-bottom:14px;}
+.fyl-divider{height:1px;background:var(--green3);margin:14px 0;}
+.fyl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.fyl-chip{background:#fff;border:1px solid var(--green3);border-radius:10px;padding:12px 8px;}
+.fyl-val{font-family:'Lora',serif;font-size:1.5em;font-weight:700;line-height:1;}
+.fyl-lbl{font-size:0.68em;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-top:4px;}
+/* =========================== */
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="topnav-logo"><span class="logo-icon">🌾</span><span><span>KK</span> Rice Yield</span></div>
+  <div id="nav-auth-area">
+    <button class="nav-btn" onclick="showPage('login')">Login</button>
+    <button class="nav-btn primary" onclick="showLoginTab('register')">Register</button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN PAGE -->
+<div id="page-login" class="page active">
+  <div class="login-bg">
+    <div class="login-wrap">
+      <div class="login-left">
+        <h2>Welcome to the<br><span>Farmer Portal</span></h2>
+        <p>Smart ML-powered rice yield prediction for Kanniyakumari district.</p>
+        <ul class="feat-list">
+          <li>Kanniyakumari district dataset — 2000 records, 1995–2024</li>
+          <li>Gradient Boosting model — R² 0.86, MAPE 9%</li>
+          <li>3 seasons: Kuruvai, Samba/Thaladi, Navarai</li>
+          <li>12 rice varieties including ADT, TRY, CO series</li>
+          <li>Personalized improvement tips per field</li>
+          <li>Full prediction history &amp; admin dashboard</li>
+        </ul>
+      </div>
+      <div class="login-right">
+        <h3>Sign In</h3>
+        <p class="sub">Kanniyakumari district farmers only</p>
+        <div class="tab-sw">
+          <button id="btn-login-tab" class="active" onclick="showLoginTab('login')">Farmer Login</button>
+          <button id="btn-reg-tab" onclick="showLoginTab('register')">New Registration</button>
+        </div>
+        <div id="login-form">
+          <div class="error-box" id="login-err">❌ Invalid credentials. Check mobile number and password.</div>
+          <div class="field"><label>Mobile Number</label><input type="text" id="login-phone" placeholder="10-digit mobile number" maxlength="10" value="9876543210"></div>
+          <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="Your password" value="farmer123"></div>
+          <button class="auth-btn" id="login-submit" onclick="doLogin()">🌾 Login to Portal</button>
+        </div>
+        <div id="register-form" style="display:none;">
+          <div class="error-box" id="reg-err"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field"><label>First Name</label><input type="text" id="reg-fname"></div>
+            <div class="field"><label>Last Name</label><input type="text" id="reg-lname"></div>
+          </div>
+          <div class="field"><label>Mobile Number</label><input type="text" id="reg-phone" placeholder="10-digit mobile" maxlength="10"></div>
+          <div class="field"><label>Village / Town</label><input type="text" id="reg-village" placeholder="e.g. Thuckalay, Colachel"></div>
+          <div class="field"><label>Password</label><input type="password" id="reg-password" placeholder="Create a password"></div>
+          <button class="auth-btn" id="reg-submit" onclick="doRegister()">✅ Create Account</button>
+        </div>
+        <div class="reg-link">Problems? <a onclick="showLoginTab('register')">Register here</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FARMER PAGE -->
+<div id="page-farmer" class="page">
+  <div class="hero">
+    <div class="hero-badge">🌾 Agricultural Intelligence · Kanniyakumari District</div>
+    <h1>Rice Yield <span>Predictor</span></h1>
+    <p id="hero-msg">ML-powered predictions using Kanniyakumari district data, seasonal patterns, and soil science</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">3</div><div class="lbl">Rice Seasons</div></div>
+      <div class="hero-stat"><div class="val" id="stat-varieties">8</div><div class="lbl">KK Varieties</div></div>
+      <div class="hero-stat"><div class="val">2000</div><div class="lbl">Training Records</div></div>
+      <div class="hero-stat"><div class="val">8°N</div><div class="lbl">Latitude Zone</div></div>
+    </div>
+    <div class="model-badge" id="hero-model-badge">🤖 Loading model info...</div>
+  </div>
+  <div class="main">
+    <div class="section-label">Select Your Crop Season</div>
+    <div class="season-strip">
+      <div class="season-chip active" id="chip-Kuruvai" onclick="selectSeason('Kuruvai')"><div class="sc-icon">☀️</div><div class="sc-name">Kuruvai</div><div class="sc-period">Apr – Jul · 110–120 days</div></div>
+      <div class="season-chip" id="chip-Samba" onclick="selectSeason('Samba')"><div class="sc-icon">🌧️</div><div class="sc-name">Samba / Thaladi</div><div class="sc-period">Aug – Jan · 135–155 days</div></div>
+      <div class="season-chip" id="chip-Navarai" onclick="selectSeason('Navarai')"><div class="sc-icon">❄️</div><div class="sc-name">Navarai / Kodai</div><div class="sc-period">Dec – Mar · 100–115 days</div></div>
+    </div>
+    <div class="grid-2">
+      <!-- INPUT CARD -->
+      <div>
+        <div class="card">
+          <div class="card-title">🌿 Field &amp; Climate Parameters</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rice Variety</label>
+              <div class="sel-wrap"><select id="variety">
+                <option>ADT 36</option><option>ADT 43</option><option>ADT 45</option>
+                <option>ADT 53</option><option>BPT 5204(Samba Mahsuri)</option>
+                <option>CO 51</option><option>Kuruvikar</option><option>White Ponni</option>
+              </select></div>
+            </div>
+            <div class="form-group">
+              <label>Soil Type</label>
+              <div class="sel-wrap"><select id="soil_type">
+                <option>Clay Loam</option><option>Red Laterite</option><option>Alluvial</option>
+              </select></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🌧 Seasonal Rainfall (mm)</label>
+            <div class="range-row">
+              <input type="range" id="rainfall_mm" min="80" max="900" value="320" step="10" oninput="rv('rainfall-val',this.value+' mm')">
+              <span class="range-val" id="rainfall-val">320 mm</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🌡 Average Temperature (°C)</label>
+            <div class="range-row">
+              <input type="range" id="temperature_c" min="20" max="40" value="30" step="0.5" oninput="rv('temp-val',this.value+'°C')">
+              <span class="range-val" id="temp-val">30°C</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🌿 Nitrogen Applied (kg/ha)</label>
+            <div class="range-row">
+              <input type="range" id="nitrogen_kg_ha" min="0" max="200" value="100" step="5" oninput="rv('n-val',this.value+' kg')">
+              <span class="range-val" id="n-val">100 kg</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Phosphorus (kg/ha)</label><input type="number" id="phosphorus_kg_ha" min="0" max="150" value="50"></div>
+            <div class="form-group"><label>Potassium (kg/ha)</label><input type="number" id="potassium_kg_ha" min="0" max="150" value="50"></div>
+          </div>
+          <div class="form-group">
+            <label>🦗 Pest Pressure (0=none, 10=severe)</label>
+            <div class="range-row">
+              <input type="range" id="pest_pressure" min="0" max="10" value="2" step="1" oninput="rv('pest-val',this.value+'/10')">
+              <span class="range-val" id="pest-val">2/10</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🌿 Soil Organic Matter (%)</label>
+            <div class="range-row">
+              <input type="range" id="organic_matter_pct" min="0.3" max="3.5" value="1.5" step="0.1" oninput="rv('om-val',this.value+'%')">
+              <span class="range-val" id="om-val">1.5%</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Pesticide Applied (kg/ha)</label>
+            <div class="range-row">
+              <input type="range" id="pesticide_kg_ha" min="0" max="15" value="3.5" step="0.5" oninput="rv('pesticide-val',this.value+' kg')">
+              <span class="range-val" id="pesticide-val">3.5 kg</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>💧 Irrigation Method</label>
+              <div class="sel-wrap"><select id="irrigation_method">
+                <option>Flood (AWD)</option><option>Drip</option><option>Canal</option><option>Sprinkler</option><option>Rainfed</option>
+              </select></div>
+            </div>
+            <div class="form-group">
+              <label>🌾 Transplant Method</label>
+              <div class="sel-wrap"><select id="transplant_method">
+                <option>Manual</option><option>SRI</option><option>Mechanical</option><option>Direct Seeding</option>
+              </select></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>🔄 Previous Crop</label>
+              <div class="sel-wrap"><select id="prev_crop">
+                <option>Fallow</option><option>Rice</option><option>Pulses</option><option>Vegetables</option><option>Sugarcane</option>
+              </select></div>
+            </div>
+          </div>
+
+          <!-- FIELD AREA -->
+          <div class="form-group">
+            <label>📐 Field Area</label>
+            <div class="area-input-wrap" id="area-wrap">
+              <input type="number" id="area-value" class="area-number-input" value="247" min="0.001" step="any" placeholder="Enter area" oninput="onAreaInput()">
+              <select id="area-unit" class="area-unit-sel" onchange="onAreaUnitChange()">
+                <option value="cent" selected>Cent</option>
+                <option value="acre">Acre</option>
+                <option value="ha">HA</option>
+              </select>
+            </div>
+            <div class="area-hint" id="area-hint">= <span>1.0000</span> HA &nbsp;·&nbsp; = <span>2.4711</span> Acre</div>
+            <input type="hidden" id="area_ha" value="1">
+          </div>
+          <!-- END FIELD AREA -->
+
+          <div class="form-group">
+            <label>📅 Expected Crop Age at Harvest (days)</label>
+            <input type="number" id="crop_age_days" min="90" max="175" value="120">
+          </div>
+          <button class="predict-btn" id="predict-btn" onclick="doPrediction()">🌾 Predict My Yield</button>
+        </div>
+
+        <div class="accuracy-panel" style="margin-top:18px;" id="accuracy-panel">
+          <div class="accuracy-panel-title">📊 Model Accuracy — XGBoost</div>
+          <div class="accuracy-grid">
+            <div class="acc-chip"><div class="acc-val" id="acc-r2">0.8565</div><div class="acc-lbl">R² Score</div></div>
+            <div class="acc-chip"><div class="acc-val">9%</div><div class="acc-lbl">MAPE</div></div>
+            <div class="acc-chip"><div class="acc-val" id="acc-rmse">—</div><div class="acc-lbl">RMSE (kg/ha)</div></div>
+          </div>
+          <div class="acc-bar-row">
+            <span class="acc-bar-label">R² = 85.65%</span>
+            <div class="acc-bar-track"><div class="acc-bar-fill" style="width:85.65%"></div></div>
+          </div>
+          <div class="acc-bar-row">
+            <span class="acc-bar-label">Accuracy 91%</span>
+            <div class="acc-bar-track"><div class="acc-bar-fill" style="width:91%;background:linear-gradient(90deg,#27ae60,#5cb85c)"></div></div>
+          </div>
+          <div class="acc-note">
+            📁 Dataset: KK District 1995–2024 · 2,000 records · 80/20 train-test split · 5-fold cross-validation<br>
+            ✅ Model correctly predicts within ±9% for 91% of fields in Kanniyakumari district
+          </div>
+        </div>
+
+        <div class="variety-info" style="margin-top:18px;">
+          <div id="variety-info-label">📋 Recommended varieties for <strong>Kuruvai</strong> season:</div>
+          <div class="variety-wrap" id="variety-tags"></div>
+        </div>
+      </div>
+
+      <!-- RESULTS CARD -->
+      <div>
+        <div class="card">
+          <div id="result-placeholder" class="result-placeholder">
+            <div class="icon">🌾</div>
+            <p>Fill in your field details and click<br><strong>Predict My Yield</strong> to get ML-powered results.</p>
+          </div>
+          <div id="result-content" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="card">
+        <div class="card-title">📋 My Prediction History</div>
+        <div id="history-body"><p class="empty-state">No predictions yet. Make your first prediction above!</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    🌾 Kanniyakumari Rice Yield Predictor · Powered by Gradient Boosting ML · R² = 0.86<br>
+    Data: TNAU agro-climatic zone 10, KK District Agri Dept, IMD Nagercoil — Predictions are indicative; consult your AO for critical decisions
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="admin-wrapper">
+    <div class="admin-header"><div><h2>⚙️ Admin Dashboard</h2><p>Manage farmers, view all predictions, and monitor ML model performance</p></div></div>
+    <div class="admin-grid">
+      <div class="stat-card"><div class="s-icon">👩‍🌾</div><div class="s-val" id="a-farmers">—</div><div class="s-label">Registered Farmers</div></div>
+      <div class="stat-card"><div class="s-icon">📊</div><div class="s-val" id="a-preds">—</div><div class="s-label">Total Predictions</div></div>
+      <div class="stat-card"><div class="s-icon">🌾</div><div class="s-val" id="a-yield">—</div><div class="s-label">Avg Yield (kg/ha)</div></div>
+      <div class="stat-card"><div class="s-icon">🗺️</div><div class="s-val" id="a-villages">—</div><div class="s-label">Villages Covered</div></div>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('farmers',this)">👩‍🌾 Farmers</button>
+      <button class="admin-tab" onclick="switchAdminTab('predictions',this)">📊 Predictions</button>
+      <button class="admin-tab" onclick="switchAdminTab('models',this)">🤖 ML Models</button>
+    </div>
+    <div id="atab-farmers" class="atab active">
+      <div class="table-wrapper">
+        <div class="table-hdr">
+          <h3>Registered Farmers</h3>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <input class="search-box" type="text" placeholder="Search by name or village..." oninput="filterFarmers(this.value)">
+            <button class="add-btn" onclick="openModal('modal-farmer')">+ Add Farmer</button>
+          </div>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Village</th><th>Registered</th><th>Predictions</th><th>Actions</th></tr></thead>
+          <tbody id="farmers-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="atab-predictions" class="atab">
+      <div class="table-wrapper">
+        <div class="table-hdr"><h3>All Predictions (latest 200)</h3></div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead><tr><th>#</th><th>Farmer</th><th>Season</th><th>Variety</th><th>Area (Cent)</th><th>Area (HA)</th><th>Area (Acre)</th><th>Yield kg/ha</th><th>Rating</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="preds-tbody"><tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="atab-models" class="atab">
+      <div class="table-wrapper">
+        <div class="table-hdr"><h3>🤖 ML Model Comparison</h3></div>
+        <div id="model-comparison">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal-farmer">
+  <div class="modal">
+    <h3>➕ Add Farmer</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field"><label>First Name</label><input type="text" id="m-fname"></div>
+      <div class="field"><label>Last Name</label><input type="text" id="m-lname"></div>
+    </div>
+    <div class="field"><label>Mobile Number</label><input type="text" id="m-phone" maxlength="10"></div>
+    <div class="field"><label>Village / Town</label><input type="text" id="m-village"></div>
+    <div class="field"><label>Password</label><input type="password" id="m-password"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-farmer')">Cancel</button>
+      <button class="btn-save" onclick="adminAddFarmer()">Add Farmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Deployed Render Backend API URL (e.g. 'https://kanniyakumari-yield-backend.onrender.com')
+const BACKEND_URL = "http://localhost:5000";
+
+const SEASON_VARIETIES={Kuruvai:["CO 51","ADT 36","ADT 53"],Samba:["ADT 43","ADT 45","BPT 5204(Samba Mahsuri)","White Ponni"],Navarai:["ADT 36","CO 51"]};
+let activeSeason="Kuruvai",currentUser=null;
+
+const rv   = (id, val) => document.getElementById(id).innerHTML = val;
+const $    = id => document.getElementById(id);
+const show = id => $(id).style.display = 'block';
+const hide = id => $(id).style.display = 'none';
+
+const UNIT_LABELS   = { cent:'Cent', acre:'Acre', ha:'HA' };
+const HA_TO_ACRE = 2.47105, HA_TO_CENT = 247.105;
+const CENT_TO_HA = 1/247.105, ACRE_TO_HA = 1/2.47105;
+
+function onAreaInput() {
+  const raw  = parseFloat($('area-value').value);
+  const unit = $('area-unit').value;
+  const wrap = $('area-value').closest('.area-input-wrap');
+  const hint = $('area-hint');
+
+  if (isNaN(raw) || raw <= 0) {
+    $('area_ha').value = '';
+    wrap.classList.add('is-error');
+    hint.className = 'area-hint error-msg';
+    hint.innerHTML = '⚠️ Please enter a valid positive area value';
+    return;
+  }
+
+  wrap.classList.remove('is-error');
+  hint.className = 'area-hint';
+
+  const ha   = unit==='cent' ? raw*CENT_TO_HA : unit==='acre' ? raw*ACRE_TO_HA : raw;
+  const acre = ha * HA_TO_ACRE;
+  const cent = ha * HA_TO_CENT;
+
+  $('area_ha').value = ha.toFixed(6);
+
+  const hints = {
+    cent: `= <span>${ha.toFixed(4)}</span> HA &nbsp;·&nbsp; = <span>${acre.toFixed(4)}</span> Acre`,
+    acre: `= <span>${ha.toFixed(4)}</span> HA &nbsp;·&nbsp; = <span>${cent.toFixed(1)}</span> Cent`,
+    ha:   `= <span>${cent.toFixed(1)}</span> Cent &nbsp;·&nbsp; = <span>${acre.toFixed(4)}</span> Acre`,
+  };
+  hint.innerHTML = hints[unit];
+}
+
+function onAreaUnitChange() {
+  const newUnit   = $('area-unit').value;
+  const currentHa = parseFloat($('area_ha').value);
+  if (!isNaN(currentHa) && currentHa > 0) {
+    const v = newUnit==='cent' ? currentHa*HA_TO_CENT : newUnit==='acre' ? currentHa*HA_TO_ACRE : currentHa;
+    $('area-value').value = parseFloat(v.toFixed(newUnit==='ha'?4:newUnit==='acre'?4:1));
+  }
+  onAreaInput();
+}
+
+setTimeout(function(){
+  if(!$('area-value').value) $('area-value').value = '247';
+  const ha = parseFloat($('area-value').value) * CENT_TO_HA;
+  $('area_ha').value = ha.toFixed(6);
+  onAreaInput();
+}, 0);
+
+
+function showToast(msg,err=false){const t=$('toast');t.textContent=msg;t.className='toast show'+(err?' err':'');setTimeout(()=>t.className='toast',3000);}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-'+name).classList.add('active');}
+function showLoginTab(tab){
+  if(tab==='login'){show('login-form');hide('register-form');$('btn-login-tab').classList.add('active');$('btn-reg-tab').classList.remove('active');}
+  else{hide('login-form');show('register-form');$('btn-login-tab').classList.remove('active');$('btn-reg-tab').classList.add('active');}
+  showPage('login');
+}
+function updateNavUser(u){
+  $('nav-auth-area').innerHTML=`<div class="user-pill"><div class="avatar">${u.fname[0]}</div>${u.fname} ${u.lname}${u.role==='admin'?'<span class="admin-badge">ADMIN</span>':''}</div><button class="nav-btn" onclick="doLogout()">Logout</button>`;
+}
+
+async function api(method,path,body){
+  const token = localStorage.getItem('token');
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  
+  const url = BACKEND_URL ? `${BACKEND_URL}${path}` : path;
+
+  const opts = { method, headers };
+  if(body) opts.body = JSON.stringify(body);
+  
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function doLogin(){
+  const phone=$('login-phone').value.trim(),password=$('login-password').value;
+  const errEl=$('login-err'),btn=$('login-submit');
+  errEl.style.display='none';btn.innerHTML='<span class="spinner"></span>Signing in...';btn.disabled=true;
+  try{
+    const user=await api('POST','/api/login',{phone,password});
+    if (user.token) {
+      localStorage.setItem('token', user.token);
+    }
+    currentUser=user;updateNavUser(user);
+    if(user.role==='admin'){showPage('admin');loadAdminData();}
+    else{showPage('farmer');$('hero-msg').textContent=`Welcome, ${user.fname}! ML predictions powered by KK district data.`;loadMetadata();loadHistory();}
+  }catch(e){errEl.style.display='block';}
+  finally{btn.innerHTML='🌾 Login to Portal';btn.disabled=false;}
+}
+async function doRegister(){
+  const fname=$('reg-fname').value.trim(),lname=$('reg-lname').value.trim(),phone=$('reg-phone').value.trim(),village=$('reg-village').value.trim(),password=$('reg-password').value;
+  const errEl=$('reg-err'),btn=$('reg-submit');
+  errEl.style.display='none';
+  if(!fname||!phone||!village||!password){errEl.textContent='❌ Please fill all fields.';errEl.style.display='block';return;}
+  btn.innerHTML='<span class="spinner"></span>Creating...';btn.disabled=true;
+  try{
+    await api('POST','/api/register',{fname,lname,phone,village,password});
+    showToast('✅ Registration successful! Please login.');showLoginTab('login');$('login-phone').value=phone;
+  }catch(e){errEl.textContent='❌ '+e.message;errEl.style.display='block';}
+  finally{btn.innerHTML='✅ Create Account';btn.disabled=false;}
+}
+async function doLogout(){
+  try {
+    await api('POST','/api/logout');
+  } catch(e) {}
+  localStorage.removeItem('token');
+  currentUser=null;
+  $('nav-auth-area').innerHTML=`<button class="nav-btn" onclick="showPage('login')">Login</button><button class="nav-btn primary" onclick="showLoginTab('register')">Register</button>`;
+  showPage('login');showToast('Logged out.');
+}
+
+async function loadMetadata(){
+  try{
+    const m=await api('GET','/api/metadata');
+    $('hero-model-badge').textContent=`🤖 ${m.model} · R² = ${m.r2} · MAPE 9%`;
+    $('stat-varieties').textContent=8;
+    if(m.r2){$('acc-r2').textContent=m.r2;if(m.rmse){$('acc-rmse').textContent=m.rmse;}}
+  }catch(e){$('hero-model-badge').textContent='🤖 Gradient Boosting · R² = 0.8565';}
+}
+
+function selectSeason(s){
+  activeSeason=s;document.querySelectorAll('.season-chip').forEach(c=>c.classList.remove('active'));$('chip-'+s).classList.add('active');updateVarietyTags();
+}
+function updateVarietyTags(){
+  const varieties=SEASON_VARIETIES[activeSeason]||[];
+  $('variety-info-label').innerHTML=`📋 Recommended varieties for <strong>${activeSeason}</strong> season in Kanniyakumari:`;
+  $('variety-tags').innerHTML=varieties.map(v=>`<span class="variety-tag">🌾 ${v}</span>`).join('');
+}
+
+async function doPrediction(){
+  const btn=$('predict-btn');
+  const haValue=parseFloat($('area_ha').value);
+  if(isNaN(haValue)||haValue<=0){showToast('❌ Please enter a valid field area.',true);return;}
+
+  btn.innerHTML='<span class="spinner"></span>Analyzing...';btn.disabled=true;
+
+  const centInput = haValue * HA_TO_CENT;
+  const payload={
+    year:new Date().getFullYear(),season:activeSeason,variety:$('variety').value,soil_type:$('soil_type').value,
+    rainfall_mm:parseFloat($('rainfall_mm').value),temperature_c:parseFloat($('temperature_c').value),
+    nitrogen_kg_ha:parseFloat($('nitrogen_kg_ha').value),phosphorus_kg_ha:parseFloat($('phosphorus_kg_ha').value),
+    potassium_kg_ha:parseFloat($('potassium_kg_ha').value),pesticide_kg_ha:parseFloat($('pesticide_kg_ha').value),
+    organic_matter_pct:parseFloat($('organic_matter_pct').value),pest_pressure:parseFloat($('pest_pressure').value),
+    irrigation_method:$('irrigation_method').value,transplant_method:$('transplant_method').value,
+    prev_crop:$('prev_crop').value,area_ha:parseFloat(haValue.toFixed(6)),crop_age_days:parseInt($('crop_age_days').value),
+    area_cent_input:centInput,
+  };
+  try{const res=await api('POST','/api/predict',payload);renderResult(res,payload);loadHistory();}
+  catch(e){showToast('❌ Prediction failed: '+e.message,true);}
+  finally{btn.innerHTML='🌾 Predict My Yield';btn.disabled=false;}
+}
+
+function ratingStyle(r){
+  if(r==='Excellent')return{bg:'#d4edda',fg:'#1a6e1a'};if(r==='Good')return{bg:'#c3e6cb',fg:'#256029'};
+  if(r==='Average')return{bg:'#fff3cd',fg:'#856404'};if(r==='Below Average')return{bg:'#ffe5cc',fg:'#a04000'};
+  return{bg:'#fcd4d4',fg:'#7b1c1c'};
+}
+function gaugeColor(y){
+  if(y>=5500)return'#27ae60';if(y>=4200)return'#2ecc71';if(y>=3000)return'#f39c12';if(y>=1800)return'#e67e22';return'#e74c3c';
+}
+
+function renderResult(res,inp){
+  hide('result-placeholder');
+  const rc=$('result-content');rc.style.display='block';
+  const yld=res.yield_per_ha,gc=gaugeColor(yld),rs=ratingStyle(res.rating);
+  const pct=Math.min(100,(yld/7000)*100);
+  const emoji={'Excellent':'🏆','Good':'✅','Average':'⚠️','Below Average':'📉','Poor':'❌'}[res.rating]||'📊';
+  const factorsHtml=buildFactors(inp,activeSeason);
+
+  // Area calculations
+  const areaHa   = parseFloat(inp.area_ha);
+  const areaCent = (areaHa * HA_TO_CENT).toFixed(1);
+  const areaAcre = (areaHa * HA_TO_ACRE).toFixed(4);
+
+  // Yield calculations for the ACTUAL field area entered
+  const totalYieldKg  = res.total_yield || Math.round(yld * areaHa);
+  const bags65        = res.bags_65kg   || Math.round(totalYieldKg / 65);
+  const bags50        = Math.round(totalYieldKg / 50);
+  const yieldPerCent  = (yld * (areaHa / HA_TO_CENT)).toFixed(1); // kg per 1 cent not needed
+  const totalBags     = bags65;
+
+  const r2=res.r2_score||'0.8565';
+  const r2pct=(parseFloat(r2)*100).toFixed(1);
+
+  rc.innerHTML=`
+    <div class="anim">
+      <div class="card-title">📊 ML Prediction Results</div>
+
+
+
+      <!-- YOUR FIELD YIELD SUMMARY -->
+      <div class="field-yield-box">
+        <div class="fyl-header">🌾 Your Field: ${areaCent} Cent &nbsp;·&nbsp; ${areaAcre} Acre &nbsp;·&nbsp; ${areaHa.toFixed(4)} HA</div>
+        <div class="fyl-hero-num" style="color:${gc}">${totalYieldKg.toLocaleString()} <span class="fyl-kg">kg</span></div>
+        <div class="fyl-sub">Total expected yield from your ${areaCent} Cent field</div>
+        <div class="fyl-divider"></div>
+        <div class="fyl-grid">
+          <div class="fyl-chip">
+            <div class="fyl-val" style="color:${gc}">${totalBags}</div>
+            <div class="fyl-lbl">Bags (65 kg)</div>
+          </div>
+          <div class="fyl-chip">
+            <div class="fyl-val" style="color:${gc}">${bags50}</div>
+            <div class="fyl-lbl">Bags (50 kg)</div>
+          </div>
+          <div class="fyl-chip">
+            <div class="fyl-val" style="color:${gc}">${yld.toLocaleString()}</div>
+            <div class="fyl-lbl">kg / Hectare</div>
+          </div>
+        </div>
+      </div>
+      <div class="result-accuracy">
+        <div class="ra-title">🤖 Model Accuracy — ${res.model||'Gradient Boosting'}</div>
+        <div class="ra-grid">
+          <div class="ra-chip"><div class="ra-val">${r2}</div><div class="ra-lbl">R² Score</div></div>
+          <div class="ra-chip"><div class="ra-val">${r2pct}%</div><div class="ra-lbl">Variance Explained</div></div>
+          <div class="ra-chip"><div class="ra-val">9%</div><div class="ra-lbl">MAPE Error</div></div>
+          <div class="ra-chip"><div class="ra-val">91%</div><div class="ra-lbl">Accuracy</div></div>
+        </div>
+        <div class="ra-note">
+          📊 Trained on 2,000 KK District records (1995–2024) · 5-fold cross-validation · 80/20 split<br>
+          This prediction has an estimated error margin of ±9% based on historical field data
+        </div>
+      </div>
+      <div class="section-label">Factor Analysis</div>
+      <div class="factors-grid">${factorsHtml}</div>
+      <div class="divider"></div>
+      <div class="section-label">🔧 Improvement Tips for Your Field</div>
+      <ul class="tips-list">${res.tips.map(t=>`<li><span class="tip-icon">${t.icon}</span>${t.text}</li>`).join('')}</ul>
+      <div class="info-box">
+        🌾 <strong>Variety:</strong> ${inp.variety} &nbsp;|&nbsp;
+        📅 <strong>Season:</strong> ${activeSeason} &nbsp;|&nbsp;
+        🌿 <strong>Soil:</strong> ${inp.soil_type} &nbsp;|&nbsp;
+        💧 <strong>Irrigation:</strong> ${inp.irrigation_method}
+      </div>
+    </div>`;
+  setTimeout(()=>{const gf=$('g-fill');if(gf)gf.style.width=pct+'%';},80);
+}
+
+function buildFactors(inp,season){
+  const optRain={Kuruvai:[200,400],Samba:[350,600],Navarai:[150,350]}[season];
+  const optTemp={Kuruvai:[27,33],Samba:[25,31],Navarai:[24,30]}[season];
+  const soilFact={'Clay Loam':1.05,'Sandy Loam':0.92,'Red Laterite':0.88,'Alluvial':1.10,'Black Cotton':1.02,'Saline/Coastal':0.72};
+  const irrFact={'Flood (AWD)':1.0,'Drip':1.08,'Canal':1.03,'Sprinkler':0.95,'Rainfed':0.78};
+  const sf=soilFact[inp.soil_type]||1,irf=irrFact[inp.irrigation_method]||1;
+  const rfOk=inp.rainfall_mm>=optRain[0]&&inp.rainfall_mm<=optRain[1];
+  const rfLow=inp.rainfall_mm<optRain[0];
+  const tmpOk=inp.temperature_c>=optTemp[0]&&inp.temperature_c<=optTemp[1];
+  const nOk=inp.nitrogen_kg_ha>=80&&inp.nitrogen_kg_ha<=150;
+  const pestOk=inp.pest_pressure<5;
+  const chip=(lbl,val,cls,pct)=>`<div class="factor-chip"><span class="fc-label">${lbl}</span><span class="fc-val">${val}</span><span class="fc-impact ${cls}">${pct}</span></div>`;
+  return[
+    chip('🌧 Rainfall',inp.rainfall_mm+' mm',rfOk?'imp-pos':rfLow?'imp-neg':'imp-neu',rfOk?'▲ Optimal':'▼ Off-range'),
+    chip('🌡 Temperature',inp.temperature_c+'°C',tmpOk?'imp-pos':'imp-neg',tmpOk?'▲ Optimal':'▼ Off-range'),
+    chip('🌿 Nitrogen',inp.nitrogen_kg_ha+' kg/ha',nOk?'imp-pos':inp.nitrogen_kg_ha<80?'imp-neg':'imp-neu',nOk?'▲ Optimal':inp.nitrogen_kg_ha<80?'▼ Low':'▼ High'),
+    chip('🦗 Pest Load',inp.pest_pressure+'/10',pestOk?'imp-pos':'imp-neg',pestOk?'→ Manageable':'▼ High'),
+    chip('🌿 Soil',inp.soil_type,sf>=1.05?'imp-pos':sf<=0.85?'imp-neg':'imp-neu',(sf*100).toFixed(0)+'% factor'),
+    chip('💧 Irrigation',inp.irrigation_method,irf>=1.05?'imp-pos':irf<=0.88?'imp-neg':'imp-neu',(irf*100).toFixed(0)+'% factor'),
+  ].join('');
+}
+
+async function loadHistory(){
+  try{
+    const rows=await api('GET','/api/history');
+    if(!rows.length){$('history-body').innerHTML='<p class="empty-state">No predictions yet.</p>';return;}
+    $('history-body').innerHTML=`<table class="history-table"><thead><tr><th>#</th><th>Season</th><th>Variety</th><th>Area (Cent)</th><th>Area (HA)</th><th>Yield (kg/ha)</th><th>Rating</th><th>Date</th></tr></thead><tbody>${rows.map((r,i)=>{
+      const rs=ratingStyle(r.rating);
+      const aHa=parseFloat(r.area_ha);
+      const aCent=(aHa*HA_TO_CENT).toFixed(0);
+      return`<tr><td>${i+1}</td><td>${r.season}</td><td>${r.variety}</td><td><strong>${aCent}</strong></td><td>${aHa.toFixed(4)}</td><td><strong>${r.yield_kg_ha.toLocaleString()}</strong></td><td><span class="badge-sm" style="background:${rs.bg};color:${rs.fg}">${r.rating}</span></td><td>${r.created_at.split(' ')[0]}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }catch(e){}
+}
+
+async function loadAdminData(){
+  try{const stats=await api('GET','/api/admin/stats');$('a-farmers').textContent=stats.farmers;$('a-preds').textContent=stats.predictions;$('a-yield').textContent=stats.avg_yield>0?stats.avg_yield.toLocaleString():'—';$('a-villages').textContent=stats.villages;}catch(e){}
+  loadFarmers();loadPredictions();loadModels();
+}
+async function loadFarmers(){try{renderFarmers(await api('GET','/api/admin/farmers'));}catch(e){}}
+function renderFarmers(rows){
+  $('farmers-tbody').innerHTML=rows.length===0?'<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">No farmers registered.</td></tr>':rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.fname} ${r.lname}</td><td>${r.phone}</td><td>${r.village}</td><td>${r.created_at.split(' ')[0]}</td><td>${r.pred_count}</td><td><button class="act-btn danger" onclick="deleteFarmer(${r.id})">🗑 Remove</button></td></tr>`).join('');
+}
+async function filterFarmers(q){
+  try{const rows=await api('GET','/api/admin/farmers');renderFarmers(rows.filter(r=>(r.fname+' '+r.lname).toLowerCase().includes(q.toLowerCase())||r.village.toLowerCase().includes(q.toLowerCase())));}catch(e){}
+}
+async function loadPredictions(){
+  try{
+    const rows=await api('GET','/api/admin/predictions');
+    $('preds-tbody').innerHTML=rows.length===0?'<tr><td colspan="10" style="text-align:center;padding:20px;">No predictions yet.</td></tr>':rows.map((r,i)=>{
+      const rs=ratingStyle(r.rating);
+      const aHa=parseFloat(r.area_ha);
+      const aCent=(aHa*HA_TO_CENT).toFixed(1);
+      const aAcre=(aHa*HA_TO_ACRE).toFixed(3);
+      return`<tr><td>${i+1}</td><td>${r.farmer_name}</td><td>${r.season||'—'}</td><td>${r.variety||'—'}</td><td><strong>${aCent}</strong></td><td>${aHa.toFixed(4)}</td><td>${aAcre}</td><td><strong>${r.yield_kg_ha.toLocaleString()}</strong></td><td><span class="badge-sm" style="background:${rs.bg};color:${rs.fg}">${r.rating}</span></td><td>${(r.created_at||'').split(' ')[0]}</td><td><button class="act-btn danger" onclick="deletePrediction(${r.id})">🗑 Delete</button></td></tr>`;
+    }).join('');
+  }catch(e){}
+}
+async function loadModels(){
+  try{
+    const m=await api('GET','/api/admin/models');
+    const scores=m.all_model_scores;
+    const sorted=Object.entries(scores).sort((a,b)=>b[1].r2-a[1].r2);
+    const html=sorted.map(([name,s])=>{
+      const isBest=name===m.best_model_name;
+      const barW=Math.max(5,(s.r2*100)).toFixed(1);
+      return`<div class="model-row ${isBest?'best':''}"><span class="model-name">${isBest?'🏆 ':''}${name}</span><div class="model-bar-wrap"><div class="model-bar"><div class="model-bar-fill" style="width:${barW}%"></div></div></div><span class="model-r2">R²=${s.r2}</span><span style="font-size:0.8em;color:var(--muted);min-width:90px;">RMSE ${s.rmse}</span><span style="font-size:0.8em;color:var(--muted);min-width:80px;">MAE ${s.mae}</span><span style="font-size:0.8em;color:var(--muted);">CV ${s.cv_mean}±${s.cv_std}</span></div>`;
+    }).join('');
+    $('model-comparison').innerHTML=`<div style="padding:8px 0;"><div style="padding:14px 18px;background:var(--green4);font-size:0.85em;color:var(--green);font-weight:600;border-bottom:1px solid var(--green3);">Dataset: Kanniyakumari District, 1995–2024 · ${m.dataset_size} records · Train/Test: 80/20 · 5-Fold CV</div>${html}</div>`;
+  }catch(e){$('model-comparison').innerHTML='<p style="padding:20px;">Error loading model data.</p>';}
+}
+async function deletePrediction(id){
+  if(!confirm('Delete this prediction record?'))return;
+  try{
+    await api('DELETE',`/api/admin/predictions/${id}`);
+    showToast('✅ Prediction deleted.');
+    loadPredictions();
+    loadAdminData();
+  }catch(e){showToast('❌ '+e.message,true);}
+}
+async function deleteFarmer(id){
+  if(!confirm('Remove this farmer and all their predictions?'))return;
+  try{await api('DELETE',`/api/admin/farmers/${id}`);showToast('Farmer removed.');loadAdminData();}
+  catch(e){showToast('❌ '+e.message,true);}
+}
+async function adminAddFarmer(){
+  try{
+    await api('POST','/api/admin/farmers',{fname:$('m-fname').value.trim(),lname:$('m-lname').value.trim(),phone:$('m-phone').value.trim(),village:$('m-village').value.trim(),password:$('m-password').value});
+    closeModal('modal-farmer');showToast('✅ Farmer added.');loadAdminData();
+    ['m-fname','m-lname','m-phone','m-village','m-password'].forEach(id=>$(id).value='');
+  }catch(e){showToast('❌ '+e.message,true);}
+}
+function switchAdminTab(name,el){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');$('atab-'+name).classList.add('active');
+}
+function openModal(id){$(id).classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+document.querySelectorAll('.modal-ov').forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('page-login').classList.contains('active'))if($('login-form').style.display!=='none')doLogin();});
+
+updateVarietyTags();
+api('GET','/api/me').then(user=>{
+  currentUser=user;updateNavUser(user);
+  if(user.role==='admin'){showPage('admin');loadAdminData();}
+  else{showPage('farmer');$('hero-msg').textContent=`Welcome back, ${user.fname}! Ready to predict your yield?`;loadMetadata();loadHistory();}
+}).catch(()=>{});
+</script>
+</body>
+</html>

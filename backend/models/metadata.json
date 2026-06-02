@@ -1,0 +1,176 @@
+{
+  "best_model_name": "XGBoost",
+  "best_model_r2": 0.8601,
+  "best_model_uses_scaler": false,
+  "feature_names": [
+    "year",
+    "rainfall_mm",
+    "temperature_c",
+    "nitrogen_kg_ha",
+    "phosphorus_kg_ha",
+    "potassium_kg_ha",
+    "pesticide_kg_ha",
+    "organic_matter_pct",
+    "pest_pressure",
+    "area_ha",
+    "crop_age_days",
+    "season_enc",
+    "variety_enc",
+    "soil_type_enc",
+    "irrigation_method_enc",
+    "transplant_method_enc",
+    "prev_crop_enc",
+    "temp_squared",
+    "rain_temp_interaction",
+    "npk_total",
+    "rain_per_temp"
+  ],
+  "all_model_scores": {
+    "Linear Regression": {
+      "r2": 0.5264,
+      "rmse": 807.51,
+      "mae": 653.33,
+      "mape": 17.48,
+      "cv_mean": 0.4874,
+      "cv_std": 0.0473
+    },
+    "Decision Tree": {
+      "r2": 0.5209,
+      "rmse": 812.21,
+      "mae": 640.17,
+      "mape": 16.26,
+      "cv_mean": 0.4154,
+      "cv_std": 0.0606
+    },
+    "Random Forest": {
+      "r2": 0.6889,
+      "rmse": 654.42,
+      "mae": 523.17,
+      "mape": 13.54,
+      "cv_mean": 0.6823,
+      "cv_std": 0.0286
+    },
+    "Gradient Boosting": {
+      "r2": 0.8565,
+      "rmse": 444.49,
+      "mae": 356.08,
+      "mape": 9.07,
+      "cv_mean": 0.8518,
+      "cv_std": 0.0118
+    },
+    "Bagging Regressor": {
+      "r2": 0.6851,
+      "rmse": 658.46,
+      "mae": 524.5,
+      "mape": 13.58,
+      "cv_mean": 0.6803,
+      "cv_std": 0.0279
+    },
+    "K-Nearest Neighbors": {
+      "r2": 0.4467,
+      "rmse": 872.79,
+      "mae": 708.87,
+      "mape": 19.18,
+      "cv_mean": 0.4276,
+      "cv_std": 0.0241
+    },
+    "XGBoost": {
+      "r2": 0.8601,
+      "rmse": 438.83,
+      "mae": 349.91,
+      "mape": 8.91,
+      "cv_mean": 0.8536,
+      "cv_std": 0.0101
+    }
+  },
+  "dataset_size": 1993,
+  "train_size": 1594,
+  "test_size": 399,
+  "encoder_classes": {
+    "season": [
+      "Kuruvai",
+      "Navarai",
+      "Samba"
+    ],
+    "variety": [
+      "ADT 36",
+      "ADT 43",
+      "ADT 45",
+      "ADT 53",
+      "ASD 16",
+      "CO 51",
+      "CO 54",
+      "Kuruvikar",
+      "Ponni",
+      "TRY 1",
+      "TRY 2",
+      "TRY 3"
+    ],
+    "soil_type": [
+      "Alluvial",
+      "Black Cotton",
+      "Clay Loam",
+      "Red Laterite",
+      "Saline/Coastal",
+      "Sandy Loam"
+    ],
+    "irrigation_method": [
+      "Canal",
+      "Drip",
+      "Flood (AWD)",
+      "Rainfed",
+      "Sprinkler"
+    ],
+    "transplant_method": [
+      "Direct Seeding",
+      "Manual",
+      "Mechanical",
+      "SRI"
+    ],
+    "prev_crop": [
+      "Fallow",
+      "Pulses",
+      "Rice",
+      "Sugarcane",
+      "Vegetables"
+    ],
+    "village": [
+      "Agastheeswaram",
+      "Arumanai",
+      "Boothapandi",
+      "Colachel",
+      "Eraniel",
+      "Kaliyakkavilai",
+      "Kanyakumari",
+      "Killiyoor",
+      "Kuzhithurai",
+      "Marthandam",
+      "Melpuram",
+      "Munchirai",
+      "Nagercoil",
+      "Padmanabhapuram",
+      "Painkulam",
+      "Parasalai",
+      "Ponmanai",
+      "Rajakkamangalam",
+      "Suchindram",
+      "Thiruvattar",
+      "Thovalai",
+      "Thuckalay",
+      "Velachikkottai",
+      "Vilavancode"
+    ]
+  },
+  "target": "yield_kg_ha",
+  "district": "Kanniyakumari",
+  "state": "Tamil Nadu",
+  "models_trained": [
+    "Linear Regression",
+    "Decision Tree",
+    "Random Forest",
+    "Gradient Boosting",
+    "Bagging Regressor",
+    "K-Nearest Neighbors",
+    "XGBoost"
+  ]
+}
